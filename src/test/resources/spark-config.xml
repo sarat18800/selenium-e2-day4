@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extentreports>
+    <configuration>
+        <theme>standard</theme>
+        <encoding>UTF-8</encoding>
+        <documentTitle>Selenium E2 - Automation Report</documentTitle>
+        <reportName>Selenium E2 Day 4 - Test Results</reportName>
+        <timeStampFormat>dd-MM-yyyy HH:mm:ss</timeStampFormat>
+    </configuration>
+</extentreports>

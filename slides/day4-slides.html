@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Selenium E2 - Day 4 Slides</title>
+<style>
+  body { margin:0; background:#1f2430; color:#e8e8e8; font-family:Calibri,Arial,sans-serif; }
+  #deck { width:90vw; height:82vh; margin:3vh auto; background:#fff; color:#20242b;
+          border-radius:12px; box-shadow:0 10px 40px #0008; padding:36px 48px; overflow:auto; box-sizing:border-box; }
+  h1 { color:#0b6e4f; font-size:40px; margin:0 0 18px; }
+  h2 { color:#0b6e4f; font-size:30px; margin:0 0 14px; }
+  li, p { font-size:20px; line-height:1.45; }
+  pre { background:#f3f5f7; border-left:4px solid #0b6e4f; padding:12px 16px; font-size:15px; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:17px; }
+  th,td { border:1px solid #ccd; padding:7px 10px; text-align:left; vertical-align:top; }
+  th { background:#e8f3ef; }
+  #bar { text-align:center; padding-bottom:18px; }
+  button { font-size:18px; padding:8px 22px; margin:0 8px; cursor:pointer; }
+  #num { font-size:18px; margin-left:14px; }
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<div id="bar">
+  <button onclick="go(-1)">&#8592; Prev</button>
+  <span id="num"></span>
+  <button onclick="go(1)">Next &#8594;</button>
+</div>
+<script>
+const S = [
+`<h1>Day 4: Parallel Execution, Reporting & CI/CD</h1><p>TestNG &amp; Cucumber parallel | Selenium Grid 4 | Extent &amp; Allure | Jenkins | GitHub Actions</p>`,
+`<h2>Day 4 - Agenda &amp; Learning Objectives</h2><p>What we will cover (2 hrs)</p><ul><li>Why and how to run tests in parallel (TestNG, Cucumber, Maven Surefire)</li><li>Thread safety in frameworks</li><li>Reporting with Extent Reports, Allure and Cucumber reports</li><li>CI/CD concepts, Jenkins pipelines and GitHub Actions</li></ul><p><b>Outcome:</b> Run the framework in parallel, generate rich reports and trigger it from a CI pipeline.</p>`,
+`<h1>Parallel Execution</h1>`,
+`<h2>Parallel Execution - Why &amp; Levels</h2><p>Regression suite of 300 tests x 1 min = 5 hrs sequentially; with 10 threads &#8776; 30 mins. Faster feedback in CI, cross-browser coverage in the same run.</p><table><tr><th>TestNG parallel</th><th>What runs in parallel</th><th>When to use</th></tr><tr><td>methods</td><td>Each @Test method on its own thread</td><td>Independent tests - maximum speed</td></tr><tr><td>classes</td><td>Each test class on its own thread</td><td>Methods in a class share setup</td></tr><tr><td>tests</td><td>Each &lt;test&gt; tag in testng.xml</td><td>Cross-browser: one &lt;test&gt; per browser</td></tr><tr><td>instances</td><td>Each class instance</td><td>Factory-created test instances</td></tr></table><p><i>Tip: Parallel execution only works if tests are independent and the framework is thread-safe.</i></p>`,
+`<h2>TestNG Parallel &amp; Cross-Browser</h2><p>testng.xml: parallel = methods / classes / tests, thread-count, data-provider-thread-count. Cross-browser: one &lt;test&gt; per browser, &lt;parameter name="browser"&gt; read in BaseTest via @Parameters.</p><pre>&lt;!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd"&gt;
+&lt;suite name="Regression" parallel="tests" thread-count="3"&gt;
+  &lt;listeners&gt;&lt;listener class-name="com.company.listeners.TestListener"/&gt;&lt;/listeners&gt;
+  &lt;test name="Chrome"&gt;&lt;parameter name="browser" value="chrome"/&gt;
+    &lt;classes&gt;&lt;class name="com.company.tests.LoginTest"/&gt;&lt;/classes&gt;&lt;/test&gt;
+  &lt;test name="Edge"&gt;&lt;parameter name="browser" value="edge"/&gt;
+    &lt;classes&gt;&lt;class name="com.company.tests.LoginTest"/&gt;&lt;/classes&gt;&lt;/test&gt;
+&lt;/suite&gt;</pre>`,
+`<h2>Thread Safety Checklist</h2><p><b>Must have</b></p><ul><li>WebDriver in ThreadLocal (DriverManager) - never a static WebDriver</li><li>Page objects created per test, not shared</li><li>Thread-aware reports / loggers (ExtentTest in ThreadLocal, %t in Log4j)</li><li>Unique test data per test (UUID / timestamp)</li></ul><p><b>Avoid</b></p><ul><li>Shared mutable static variables</li><li>Tests depending on execution order</li><li>Writing to the same file without unique names</li><li>Same user account in tests that change its state</li></ul><p><i>Symptoms: random failures only in parallel, actions in the wrong browser.</i></p>`,
+`<h2>Cucumber Parallel Execution</h2><p>Override scenarios() with @DataProvider(parallel = true); each scenario runs on its own thread; thread count via data-provider-thread-count.</p><pre>public class ParallelRunner extends AbstractTestNGCucumberTests {
+  @Override
+  @DataProvider(parallel = true)
+  public Object[][] scenarios() { return super.scenarios(); }
+}</pre><pre>mvn test -Ddataproviderthreadcount=4</pre>`,
+`<h1>Reporting</h1>`,
+`<h2>Reporting Options</h2><p>Good reports answer: what failed, where, why (error + screenshot + logs) and trend over time.</p><table><tr><th>Report</th><th>Strengths</th><th>How</th></tr><tr><td>TestNG default</td><td>Built-in, zero setup</td><td>test-output/index.html</td></tr><tr><td>Cucumber HTML / JSON</td><td>Scenario + step level, feeds other tools</td><td>plugin = {"html:...", "json:..."}</td></tr><tr><td>Extent Reports</td><td>Rich dashboard, screenshots, categories</td><td>ExtentSparkReporter / adapter</td></tr><tr><td>Allure</td><td>Interactive, history, trends, steps</td><td>allure-testng / allure-cucumber7-jvm</td></tr></table>`,
+`<h2>Extent Reports with a TestNG Listener</h2><pre>private static final ExtentReports EXTENT = new ExtentReports();
+private static final ThreadLocal&lt;ExtentTest&gt; TEST = new ThreadLocal&lt;&gt;();
+static {
+  ExtentSparkReporter spark = new ExtentSparkReporter("reports/ExtentReport.html");
+  EXTENT.attachReporter(spark);
+}
+@Override public void onTestStart(ITestResult r) {
+  TEST.set(EXTENT.createTest(r.getMethod().getMethodName()));
+}
+@Override public void onTestFailure(ITestResult r) {
+  String path = ScreenshotUtils.capture(r.getMethod().getMethodName());
+  TEST.get().fail(r.getThrowable(),
+      MediaEntityBuilder.createScreenCaptureFromPath(path).build());
+}
+@Override public void onFinish(ITestContext ctx) { EXTENT.flush(); }</pre><p><i>Tip: For Cucumber use the extentreports-cucumber7-adapter plugin instead of a listener.</i></p>`,
+`<h2>Allure Reports</h2><p>Add allure-testng (or allure-cucumber7-jvm). Results in allure-results/.</p><pre>allure serve allure-results
+allure generate allure-results -o allure-report --clean</pre><pre>@Epic("Online Store") @Feature("Login")
+@Test @Story("Valid login") @Severity(SeverityLevel.CRITICAL)
+public void validLogin() { /* ... */ }
+@Step("Open login page")
+public void openLoginPage() { driver.get(ConfigReader.get("base.url")); }
+@Attachment(value = "Screenshot", type = "image/png")
+public byte[] screenshot() { /* ... */ }</pre>`,
+`<h1>CI/CD for Test Automation</h1>`,
+`<h2>CI/CD Concepts</h2><ul><li><b>Continuous Integration (CI)</b> - every commit is built and tested automatically</li><li><b>Continuous Delivery (CD)</b> - every green build is deployable; release is a button click</li><li><b>Continuous Deployment</b> - every green build is deployed to production automatically</li><li><b>Continuous Testing</b> - automated tests run at every stage of the pipeline</li></ul><p><b>Where automation tests run:</b> on PR - unit + API + UI smoke; after deploy to QA/UAT - full regression in parallel; nightly - cross-browser and long suites.</p>`,
+`<h2>Typical Test Automation Pipeline</h2><table><tr><th>Stage</th><th>What happens</th><th>Tooling</th></tr><tr><td>1. Checkout</td><td>Pull test code from Git</td><td>Git, GitHub</td></tr><tr><td>2. Build</td><td>Compile and resolve dependencies</td><td>mvn clean test-compile</td></tr><tr><td>3. Configure</td><td>Inject environment &amp; secrets</td><td>Credentials store / env vars</td></tr><tr><td>4. Execute</td><td>Run tagged suites headless / on Grid</td><td>mvn test -Denv=qa -Dcucumber.filter.tags=@smoke</td></tr><tr><td>5. Report</td><td>Publish HTML / Allure / JUnit results</td><td>Jenkins plugins, job summary</td></tr><tr><td>6. Notify</td><td>Email / Teams / Slack, upload to Jira</td><td>Email-ext, webhooks</td></tr></table>`,
+`<h2>Jenkins Pipeline (Jenkinsfile)</h2><p>Pipeline as code (Jenkinsfile in Git). Plugins: Git, Maven Integration, HTML Publisher, Allure, Email Extension, Credentials. Triggers: SCM webhook, cron (H 2 * * *), upstream.</p><pre>pipeline {
+  agent any
+  tools { maven 'Maven3'; jdk 'JDK17' }
+  parameters { choice(name: 'ENV', choices: ['qa','uat']); string(name: 'TAGS', defaultValue: '@smoke') }
+  triggers { cron('H 2 * * 1-5') }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Test') { steps {
+      bat "mvn clean test -Denv=\${params.ENV} -Dheadless=true " +
+          "-Dcucumber.filter.tags=\\\"\${params.TAGS}\\\""
+    } }
+  }
+  post {
+    always { junit 'target/surefire-reports/*.xml'
+      publishHTML(target: [reportDir: 'reports', reportFiles: 'ExtentReport.html', reportName: 'Extent Report']) }
+    failure { emailext to: 'qa-team@company.com', subject: "FAILED: \${env.JOB_NAME}", body: "See \${env.BUILD_URL}" }
+  }
+}</pre>`,
+`<h2>GitHub Actions Workflow</h2><p>Workflow YAML in .github/workflows/. Triggers: push, pull_request, schedule, workflow_dispatch. Secrets: Settings - Secrets.</p><pre>name: UI Regression
+on:
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: "30 20 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: Cucumber tags
+        default: "@smoke"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      - name: Run tests
+        run: >
+          mvn -B clean test -Denv=qa -Dheadless=true
+          "-Dcucumber.filter.tags=\${{ inputs.tags || '@smoke' }}"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: test-reports, path: reports/ }</pre>`,
+`<h2>CI Best Practices for UI Automation</h2><ul><li>Run headless (--headless=new) with fixed window size (1920x1080)</li><li>Keep secrets out of code - Jenkins credentials, GitHub secrets</li><li>Make environment and tags parameters of the pipeline</li><li>Use retry / rerun of failed scenarios to separate flaky tests from defects</li><li>Always archive reports, logs and screenshots - even when the build fails</li><li>Fail fast: smoke suite on PRs, full regression after deployment or nightly</li><li>Track flaky tests and fix them - don't just rerun forever</li><li>Pin browser and dependency versions or use Docker images</li></ul>`,
+`<h2>Day 4 - Hands-on Lab</h2><ol><li>Make the framework thread-safe (ThreadLocal driver, ExtentTest) and run 3 tests in parallel</li><li>Create a cross-browser testng.xml (Chrome, Edge, Firefox) using parallel="tests"</li><li>Run Cucumber scenarios in parallel with @DataProvider(parallel = true)</li><li>Start Selenium Grid (standalone or docker-compose) and execute remotely</li><li>Generate an Extent report with screenshots on failure; generate an Allure report</li><li>Create a Jenkins pipeline or GitHub Actions workflow that runs @smoke headless and archives reports</li></ol><p><i>Tip: Compare total execution time before and after enabling parallel execution.</i></p>`,
+`<h2>Day 4 - Key Takeaways</h2><ul><li>Parallel execution shortens feedback time - needs independent tests and a thread-safe framework</li><li>TestNG parallel + Cucumber parallel DataProvider + Selenium Grid scale execution</li><li>Extent and Allure provide actionable reports with screenshots, logs and trends</li><li>CI/CD pipelines run the right suite at the right time and notify the team</li><li>Secrets, parameters, artifacts and rerun strategy are essential for reliable CI</li></ul><p><b>Next session:</b> Mobile Automation with Appium and database connectivity</p>`
+];
+let i = 0;
+function render(){
+  document.getElementById('deck').innerHTML = S[i];
+  document.getElementById('num').textContent = 'Slide ' + (i+1) + ' / ' + S.length;
+}
+function go(d){ i = (i + d + S.length) % S.length; render(); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+render();
+</script>
+</body>
+</html>

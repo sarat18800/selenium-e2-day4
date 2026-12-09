@@ -1,0 +1,63 @@
+package com.company.pages;
+
+import com.company.utils.HighlightTracker;
+import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.util.List;
+
+/** Products (inventory) page shown after a successful login. */
+public class HomePage extends BasePage {
+
+    @FindBy(css = "span.title")
+    private WebElement title;
+
+    @FindBy(className = "shopping_cart_link")
+    private WebElement cartLink;
+
+    @FindBy(css = ".inventory_item_name")
+    private List<WebElement> productNames;
+
+    // parametrized XPath: one template, many products
+    private static final String ADD_TO_CART =
+            "//div[text()='%s']/ancestor::div[@class='inventory_item']//button";
+
+    public HomePage(WebDriver driver) {
+        super(driver);
+    }
+
+    public boolean isWelcomeDisplayed() {
+        try {
+            return "Products".equals(getText(title));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    public HomePage addToCart(String productName) {
+        log.info("Adding '{}' to cart", productName);
+        click(wait.until(ExpectedConditions.elementToBeClickable(By.xpath(String.format(ADD_TO_CART, productName)))));
+        return this;
+    }
+
+    public int getCartCount() {
+        List<WebElement> badge = driver.findElements(By.className("shopping_cart_badge"));
+        if (!badge.isEmpty()) {
+            HighlightTracker.set(badge.get(0));
+        }
+        return badge.isEmpty() ? 0 : Integer.parseInt(badge.get(0).getText());
+    }
+
+    public List<String> getProductNames() {
+        return productNames.stream().map(WebElement::getText).toList();
+    }
+
+    public CartPage openCart() {
+        click(cartLink);
+        return new CartPage(driver);
+    }
+}

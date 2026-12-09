@@ -1,0 +1,64 @@
+# GitHub Actions - Selenium E2 Day 4
+# Runs MANUALLY (Actions > Run workflow) and every weekday night at 20:30 UTC (cron).
+name: Selenium E2 Tests
+
+on:
+  schedule:
+    - cron: '30 20 * * 1-5'   # 20:30 UTC = 02:00 IST, Mon-Fri
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Cucumber tags (e.g. @smoke, @api, not @wip)'
+        default: 'not @wip'
+      env:
+        description: 'Environment'
+        type: choice
+        options: [ qa, uat ]
+        default: qa
+      suite:
+        description: 'TestNG suite'
+        type: choice
+        options: [ testng.xml, testng-sequential.xml ]
+        default: testng.xml
+
+jobs:
+  test:
+    runs-on: ubuntu-latest          # Chrome is pre-installed on GitHub runners
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run tests
+        run: >
+          mvn -B test
+          -Denv=${{ inputs.env || 'qa' }}
+          -Dsuite=${{ inputs.suite || 'testng.xml' }}
+          "-Dcucumber.filter.tags=${{ inputs.tags || 'not @wip' }}"
+          -Dheadless=true -Ddemo.delay=0
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            reports/
+            target/cucumber-reports/
+            target/surefire-reports/
+            logs/
+
+      - name: Test summary
+        if: always()
+        run: |
+          echo "## Selenium E2 - Test Results" >> $GITHUB_STEP_SUMMARY
+          grep -h -o 'tests="[0-9]*"\|failures="[0-9]*"\|skipped="[0-9]*"' target/surefire-reports/TEST-*.xml | head -3 >> $GITHUB_STEP_SUMMARY || true
+          echo "Download **test-reports** artifact and open reports/ExtentReport.html" >> $GITHUB_STEP_SUMMARY

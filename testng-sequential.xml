@@ -1,0 +1,20 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  SEQUENTIAL suite - same tests, one at a time. Compare the total time with testng.xml.
+  mvn test -Dsuite=testng-sequential.xml
+-->
+<suite name="Selenium E2 Day 4 - Sequential" data-provider-thread-count="1">
+    <listeners>
+        <listener class-name="com.company.listeners.ExtentApiListener"/>
+    </listeners>
+    <test name="Cucumber BDD">
+        <classes>
+            <class name="com.company.cucumber.runners.TestRunner"/>
+        </classes>
+    </test>
+    <test name="API - RestAssured">
+        <classes>
+            <class name="com.company.tests.api.BookingApiTest"/>
+        </classes>
+    </test>
+</suite>

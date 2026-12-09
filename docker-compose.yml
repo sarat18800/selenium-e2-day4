@@ -1,0 +1,24 @@
+# Optional: Selenium Grid in Docker (parallel on remote browsers)
+#   docker compose up -d          -> Grid UI at http://localhost:4444
+#   mvn test -Dgrid.url=http://localhost:4444 -Dheadless=true
+#   docker compose down
+services:
+  selenium-hub:
+    image: selenium/hub:4.27.0
+    ports:
+      - "4442:4442"
+      - "4443:4443"
+      - "4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:4.27.0
+    shm_size: 2gb
+    depends_on: [ selenium-hub ]
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_MAX_SESSIONS=3
+      - SE_NODE_OVERRIDE_MAX_SESSIONS=true
+    ports:
+      - "7900:7900"   # watch the browsers live: http://localhost:7900 (password: secret)

@@ -2,6 +2,7 @@ package com.company.pages;
 
 import com.company.utils.HighlightTracker;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -46,9 +47,11 @@ public class HomePage extends BasePage {
         int before = getCartCount();
         click(wait.until(ExpectedConditions.elementToBeClickable(button)));
         if (!waitForCartCount(before + 1)) {
-            // A click can be lost while the page is still finishing loading - click once more.
-            log.warn("Cart count did not increase after click - retrying add for '{}'", productName);
-            click(wait.until(ExpectedConditions.elementToBeClickable(button)));
+            // A native click can be lost while the page is still finishing loading.
+            // Retry once with a JavaScript click, which the page's click handler receives directly.
+            log.warn("Cart count did not increase after click - retrying with JS click for '{}'", productName);
+            WebElement btn = wait.until(ExpectedConditions.presenceOfElementLocated(button));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", btn);
             waitForCartCount(before + 1);
         }
         return this;

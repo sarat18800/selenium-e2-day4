@@ -10,7 +10,6 @@ Same Cucumber + RestAssured tests as Day 3 (17 tests), now running in parallel, 
 | Sequential (compare time) | right-click testng-sequential.xml > Run   or   mvn test "-Dsuite=testng-sequential.xml" |
 | By tag | mvn test "-Dcucumber.filter.tags=@smoke" |
 | Headless / fast (CI) | mvn test "-Dheadless=true" "-Ddemo.delay=0" |
-| Selenium Grid | docker compose up -d , then mvn test "-Dgrid.url=http://localhost:4444" |
 
 ## Parallel
 - TestRunner.scenarios() -> @DataProvider(parallel = true)

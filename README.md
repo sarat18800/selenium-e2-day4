@@ -25,5 +25,5 @@ Same Cucumber + RestAssured tests as Day 3 (17 tests), now running in parallel, 
 - Settings: src/test/resources/extent.properties, spark-config.xml
 
 ## CI/CD
-- Jenkinsfile -> Jenkins pipeline (parameters ENV, BROWSER, TAGS, SUITE; nightly cron; Extent + Cucumber HTML published)
-- .github/workflows/selenium-tests.yml -> GitHub Actions (push, PR, nightly, manual Run workflow; reports as artifact)
+- Jenkinsfile -> Jenkins pipeline (API tests only remotely; parameters ENV, BROWSER, TAGS with default @api; nightly cron; Extent + Cucumber HTML published)
+- .github/workflows/selenium-tests.yaml -> GitHub Actions (manual Run workflow + nightly cron; default tag @api = API tests only, no UI tests; reports as artifact)

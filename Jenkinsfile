@@ -13,9 +13,8 @@ pipeline {
 
     parameters {
         choice(name: 'ENV', choices: ['qa', 'uat'], description: 'Environment (config/<env>.properties)')
-        choice(name: 'BROWSER', choices: ['chrome', 'edge', 'firefox'], description: 'Browser')
-        string(name: 'TAGS', defaultValue: 'not @wip', description: 'Cucumber tags, e.g. @smoke or @api')
-        choice(name: 'SUITE', choices: ['testng.xml', 'testng-sequential.xml'], description: 'Parallel or sequential')
+        choice(name: 'BROWSER', choices: ['chrome', 'edge', 'firefox'], description: 'Browser (remote runs API tests only)')
+        string(name: 'TAGS', defaultValue: '@api', description: 'Cucumber tags - remote default @api (API only, no UI tests)')
     }
 
     triggers {
@@ -42,8 +41,9 @@ pipeline {
         stage('Test') {
             steps {
                 // failure.ignore=true -> Maven does not stop the pipeline; the JUnit step marks the build UNSTABLE
+                // Remote runs API tests ONLY (default tag @api) - no UI tests on remote runners
                 script {
-                    runCmd "mvn -B test -Denv=${params.ENV} -Dbrowser=${params.BROWSER} -Dsuite=${params.SUITE} " +
+                    runCmd "mvn -B test -Denv=${params.ENV} -Dbrowser=${params.BROWSER} -Dsuite=testng.xml " +
                         "-Dheadless=true -Ddemo.delay=0 -Dmaven.test.failure.ignore=true " +
                         "\"-Dcucumber.filter.tags=${params.TAGS}\""
                 }

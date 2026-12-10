@@ -1,0 +1,17 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  REMOTE / CI suite: API tests ONLY (no UI/Cucumber tests on remote runners).
+  Used by GitHub Actions (.github/workflows/selenium-tests.yaml) and the Jenkins job.
+  Run locally with:  mvn test -Dsuite=testng-api-only.xml
+-->
+<suite name="Selenium E2 Day 4 - API Only (Remote)">
+    <listeners>
+        <listener class-name="com.company.listeners.ExtentApiListener"/>
+        <listener class-name="io.qameta.allure.testng.AllureTestNg"/>
+    </listeners>
+    <test name="API - RestAssured">
+        <classes>
+            <class name="com.company.tests.api.BookingApiTest"/>
+        </classes>
+    </test>
+</suite>

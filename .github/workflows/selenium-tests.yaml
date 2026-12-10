@@ -1,4 +1,5 @@
 # GitHub Actions - Selenium E2 Day 4
+# REMOTE runs API tests ONLY (testng-api-only.xml) - no UI tests on remote runners.
 # Runs MANUALLY (Actions > Run workflow) and every weekday night at 20:30 UTC (cron).
 name: Selenium E2 Tests
 
@@ -8,18 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       tags:
-        description: 'Cucumber tags (e.g. @smoke, @api, not @wip)'
-        default: 'not @wip'
+        description: 'Cucumber tags - remote default is @api (API only, no UI tests)'
+        default: '@api'
       env:
         description: 'Environment'
         type: choice
         options: [ qa, uat ]
         default: qa
-      suite:
-        description: 'TestNG suite'
-        type: choice
-        options: [ testng.xml, testng-sequential.xml ]
-        default: testng.xml
 
 jobs:
   test:
@@ -37,12 +33,12 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Run tests
+      - name: Run API tests only (default tag @api)
         run: >
           mvn -B test
           -Denv=${{ inputs.env || 'qa' }}
-          -Dsuite=${{ inputs.suite || 'testng.xml' }}
-          "-Dcucumber.filter.tags=${{ inputs.tags || 'not @wip' }}"
+          -Dsuite=testng.xml
+          "-Dcucumber.filter.tags=${{ inputs.tags || '@api' }}"
           -Dheadless=true -Ddemo.delay=0
 
       - name: Upload reports

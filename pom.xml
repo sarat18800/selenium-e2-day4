@@ -19,6 +19,7 @@
         <cucumber.version>7.20.1</cucumber.version>
         <restassured.version>5.5.0</restassured.version>
         <extent.adapter.version>1.14.0</extent.adapter.version>
+        <allure.version>2.29.0</allure.version>
         <!-- Which TestNG suite to run: mvn test -Dsuite=testng-sequential.xml -->
         <suite>testng.xml</suite>
     </properties>
@@ -89,6 +90,20 @@
             <version>${extent.adapter.version}</version>
         </dependency>
 
+        <!-- Reporting: Allure (TestNG listener + Cucumber7 plugin) -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-testng</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-cucumber7-jvm</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Logging: Log4j2 -->
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
@@ -117,6 +132,9 @@
                     </suiteXmlFiles>
                 </configuration>
             </plugin>
+            <!-- Allure HTML is generated from allure-results/ with the Allure CLI:
+                 allure generate allure-results -o allure-report --clean
+                 then open allure-report/index.html (or: allure open -p 8000 allure-report). -->
         </plugins>
     </build>
 </project>

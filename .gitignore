@@ -5,3 +5,5 @@ screenshots/
 test-output/
 .idea/
 *.iml
+allure-results/
+allure-report/

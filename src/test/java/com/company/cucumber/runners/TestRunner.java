@@ -21,7 +21,9 @@ import org.testng.annotations.DataProvider;
                 // Extent Spark report -> reports/ExtentReport.html (settings in extent.properties)
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 // Tracks the current Gherkin step so screenshots can be captioned with it
-                "com.company.cucumber.listeners.StepTextTracker"
+                "com.company.cucumber.listeners.StepTextTracker",
+                // Allure results (allure-results/) -> mvn allure:report
+                "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"
         },
         monochrome = true,
         dryRun = false

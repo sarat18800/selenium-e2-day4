@@ -7,6 +7,7 @@
 <suite name="Selenium E2 Day 4 - Parallel" parallel="tests" thread-count="2" data-provider-thread-count="3">
     <listeners>
         <listener class-name="com.company.listeners.ExtentApiListener"/>
+        <listener class-name="io.qameta.allure.testng.AllureTestNg"/>
     </listeners>
     <test name="Cucumber BDD">
         <classes>

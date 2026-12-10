@@ -13,7 +13,7 @@ import org.testng.annotations.DataProvider;
 @CucumberOptions(
         features = "src/test/resources/features",
         glue = {"com.company.cucumber.steps", "com.company.cucumber.hooks"},
-        tags = "not @wip",
+        tags = "@smoke or @api",
         plugin = {
                 "pretty",
                 "html:target/cucumber-reports/cucumber.html",

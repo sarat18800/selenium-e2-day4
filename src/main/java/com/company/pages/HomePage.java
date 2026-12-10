@@ -42,7 +42,15 @@ public class HomePage extends BasePage {
 
     public HomePage addToCart(String productName) {
         log.info("Adding '{}' to cart", productName);
-        click(wait.until(ExpectedConditions.elementToBeClickable(By.xpath(String.format(ADD_TO_CART, productName)))));
+        By button = By.xpath(String.format(ADD_TO_CART, productName));
+        int before = getCartCount();
+        click(wait.until(ExpectedConditions.elementToBeClickable(button)));
+        if (!waitForCartCount(before + 1)) {
+            // A click can be lost while the page is still finishing loading - click once more.
+            log.warn("Cart count did not increase after click - retrying add for '{}'", productName);
+            click(wait.until(ExpectedConditions.elementToBeClickable(button)));
+            waitForCartCount(before + 1);
+        }
         return this;
     }
 

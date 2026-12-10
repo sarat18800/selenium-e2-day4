@@ -25,7 +25,8 @@ public class CartSteps {
 
     @Then("the cart badge should show {int}")
     public void cartBadge(int expected) {
-        Assert.assertEquals(ctx.getHomePage().getCartCount(), expected);
+        Assert.assertTrue(ctx.getHomePage().waitForCartCount(expected),
+                "Cart badge did not reach " + expected + " (actual: " + ctx.getHomePage().getCartCount() + ")");
     }
 
     @Then("the cart should be empty")

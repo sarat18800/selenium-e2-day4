@@ -7,7 +7,9 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 
 /** Products (inventory) page shown after a successful login. */
@@ -50,6 +52,16 @@ public class HomePage extends BasePage {
             HighlightTracker.set(badge.get(0));
         }
         return badge.isEmpty() ? 0 : Integer.parseInt(badge.get(0).getText());
+    }
+
+    /** Waits until the cart badge shows the expected count (badge updates are async). */
+    public boolean waitForCartCount(int expected) {
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(10))
+                    .until(d -> getCartCount() == expected);
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public List<String> getProductNames() {

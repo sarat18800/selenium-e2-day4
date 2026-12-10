@@ -133,7 +133,7 @@
                 </configuration>
             </plugin>
             <!-- Allure HTML is generated from allure-results/ with the Allure CLI:
-                 allure generate allure-results -o allure-report --clean
+                 allure generate allure-results -o allure-report (add clean option to overwrite old report)
                  then open allure-report/index.html (or: allure open -p 8000 allure-report). -->
         </plugins>
     </build>
